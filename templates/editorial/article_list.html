@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="font-serif text-4xl font-bold text-stone-900">{{ page_title }}</h1>
+            <p class="mt-1.5 text-base text-stone-600">{{ page_subtitle }}</p>
+        </div>
+        <div class="flex items-center gap-3">
+            {% if user.is_writer and not is_my_articles %}
+            <a href="{% url 'editorial:my_articles' %}" class="rounded-lg border border-stone-300 bg-white px-4 py-2 text-base font-medium text-stone-700 hover:bg-stone-100">
+                My Articles
+            </a>
+            {% elif user.is_writer and is_my_articles %}
+            <a href="{% url 'editorial:article_list' %}" class="rounded-lg border border-stone-300 bg-white px-4 py-2 text-base font-medium text-stone-700 hover:bg-stone-100">
+                All Articles
+            </a>
+            {% endif %}
+            {% if can_create %}
+            <a href="{% url 'editorial:article_create' %}" class="rounded-lg bg-stone-900 px-5 py-2.5 text-base font-semibold text-white hover:bg-stone-800">
+                + New article
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if not is_my_articles %}<form method="get" class="grid gap-3 rounded-xl border border-stone-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-6">
+        <label class="lg:col-span-2"><span class="mb-1 block text-sm font-semibold">Search</span><input name="q" value="{{ filters.q }}" placeholder="Title or body text" class="w-full rounded-lg border border-stone-300 px-3 py-2"></label>
+        <label><span class="mb-1 block text-sm font-semibold">Section</span><select name="section" class="w-full rounded-lg border border-stone-300 px-3 py-2"><option value="">All sections</option>{% for section in filter_sections %}<option value="{{ section.pk }}" {% if filters.section == section.pk|stringformat:"s" %}selected{% endif %}>{{ section.name }}</option>{% endfor %}</select></label>
+        <label><span class="mb-1 block text-sm font-semibold">Status</span><select name="status" class="w-full rounded-lg border border-stone-300 px-3 py-2"><option value="">All statuses</option>{% for key,label in status_choices %}<option value="{{ key }}" {% if filters.status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label><span class="mb-1 block text-sm font-semibold">Author</span><select name="author" class="w-full rounded-lg border border-stone-300 px-3 py-2"><option value="">All authors</option>{% for author in filter_authors %}<option value="{{ author.pk }}" {% if filters.author == author.pk|stringformat:"s" %}selected{% endif %}>{{ author.full_name }}</option>{% endfor %}</select></label>
+        <label><span class="mb-1 block text-sm font-semibold">Sort</span><select name="sort" class="w-full rounded-lg border border-stone-300 px-3 py-2"><option value="updated" {% if filters.sort == 'updated' %}selected{% endif %}>Last updated</option><option value="status" {% if filters.sort == 'status' %}selected{% endif %}>Status</option><option value="publish_time" {% if filters.sort == 'publish_time' %}selected{% endif %}>Publish time</option></select></label>
+        <div class="flex items-end gap-2 lg:col-span-6"><button class="rounded-lg bg-stone-900 px-4 py-2 font-semibold text-white">Apply filters</button><a href="{% if is_my_articles %}{% url 'editorial:my_articles' %}{% else %}{% url 'editorial:article_list' %}{% endif %}" class="rounded-lg border border-stone-300 px-4 py-2">Clear</a><span class="ml-auto self-center text-sm text-stone-500">{{ total_matches }} match{{ total_matches|pluralize }}</span></div>
+    </form>{% endif %}
+
+    {% if bulk_results %}<div class="space-y-2 rounded-xl border border-stone-200 bg-white p-4"><h2 class="font-semibold">Bulk action results</h2>{% for result in bulk_results %}<p class="text-sm {% if result.ok %}text-emerald-800{% else %}text-red-800{% endif %}">{% if result.title %}<strong>{{ result.title }}</strong>{% else %}Article {{ result.id }}{% endif %}: {{ result.message }}</p>{% endfor %}</div>{% endif %}
+
+    {% if articles %}
+    {% if user.is_editor and not is_my_articles %}<form method="post" class="space-y-3">{% csrf_token %}{% endif %}
+    <div class="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
+        <table class="min-w-full divide-y divide-stone-200 text-base">
+            <thead class="bg-stone-50 text-left text-sm font-semibold uppercase tracking-wider text-stone-500">
+                <tr>
+                    {% if user.is_editor and not is_my_articles %}<th class="px-4 py-3.5"><span class="sr-only">Select</span></th>{% endif %}
+                    <th class="px-6 py-3.5">Title</th>
+                    <th class="px-6 py-3.5">Section</th>
+                    <th class="px-6 py-3.5">Author</th>
+                    <th class="px-6 py-3.5">Status</th>
+                    <th class="px-6 py-3.5">Updated</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-200 bg-white">
+                {% for article in articles %}
+                <tr class="hover:bg-stone-50">
+                    {% if user.is_editor and not is_my_articles %}<td class="px-4 py-4"><input type="checkbox" name="article_ids" value="{{ article.pk }}" aria-label="Select {{ article.title }}"></td>{% endif %}
+                    <td class="px-6 py-4">
+                        <a href="{% url 'editorial:article_detail' article.pk %}" class="font-serif text-lg font-bold text-stone-900 hover:underline">
+                            {{ article.title }}
+                        </a>
+                    </td>
+                    <td class="px-6 py-4 text-stone-700">
+                        <a href="{% url 'editorial:section_detail' article.section.pk %}" class="hover:underline">{{ article.section.name }}</a>
+                    </td>
+                    <td class="px-6 py-4 text-stone-700">{{ article.author.full_name }}</td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex rounded-full px-3 py-1 text-sm font-semibold
+                            {% if article.status == 'published' %}bg-emerald-100 text-emerald-900
+                            {% elif article.status == 'scheduled' %}bg-purple-100 text-purple-900
+                            {% elif article.status == 'approved' %}bg-sky-100 text-sky-900
+                            {% elif article.status == 'in_review' %}bg-amber-100 text-amber-900
+                            {% else %}bg-stone-200 text-stone-800{% endif %}">
+                            {{ article.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-stone-500">{{ article.updated_at|date:"M j, Y H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if user.is_editor and not is_my_articles %}<div class="flex flex-wrap items-end gap-3 rounded-xl border border-stone-200 bg-white p-4"><label><span class="mb-1 block text-sm font-semibold">Schedule selected for</span><input type="datetime-local" name="scheduled_for" class="rounded-lg border border-stone-300 px-3 py-2"></label><button name="bulk_action" value="schedule" class="rounded-lg bg-purple-800 px-4 py-2 font-semibold text-white">Schedule selected</button><button name="bulk_action" value="unpublish" class="rounded-lg border border-stone-300 px-4 py-2 font-semibold text-stone-800">Unpublish selected</button></div></form>{% endif %}
+    {% else %}
+    <div class="rounded-xl border border-dashed border-stone-300 bg-white p-10 text-center">
+        <p class="text-base text-stone-600">No articles found yet.</p>
+    </div>
+    {% endif %}
+    {% if page_obj and page_obj.paginator.num_pages > 1 %}<nav class="flex items-center justify-between" aria-label="Pagination"><span class="text-sm text-stone-600">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span><div class="flex gap-2">{% if page_obj.has_previous %}<a class="rounded-lg border border-stone-300 bg-white px-4 py-2" href="?q={{ filters.q|urlencode }}&section={{ filters.section }}&status={{ filters.status }}&author={{ filters.author }}&sort={{ filters.sort }}&page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}{% if page_obj.has_next %}<a class="rounded-lg border border-stone-300 bg-white px-4 py-2" href="?q={{ filters.q|urlencode }}&section={{ filters.section }}&status={{ filters.status }}&author={{ filters.author }}&sort={{ filters.sort }}&page={{ page_obj.next_page_number }}">Next</a>{% endif %}</div></nav>{% endif %}
+</div>
+{% endblock %}

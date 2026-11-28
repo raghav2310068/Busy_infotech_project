@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Writer Sign Up{% endblock %}
+
+{% block content %}
+<div class="mx-auto mt-12 max-w-md rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
+    <div class="mb-6">
+        <p class="text-sm font-semibold uppercase tracking-widest text-stone-500">Editorial Workflow</p>
+        <h1 class="mt-1.5 font-serif text-3xl font-bold text-stone-900">Create a writer account</h1>
+        <p class="mt-1.5 text-base text-stone-600">Self-registered accounts start with the Writer role.</p>
+    </div>
+
+    <form method="post" class="space-y-4">
+        {% csrf_token %}
+        {% for field in form %}
+        <div>
+            <label for="{{ field.id_for_label }}" class="mb-1.5 block text-base font-medium text-stone-700">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<p class="mt-1 text-sm text-red-600">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="w-full rounded-lg bg-stone-900 px-4 py-3 text-base font-semibold text-white hover:bg-stone-800">
+            Register as Writer
+        </button>
+    </form>
+
+    <p class="mt-6 text-center text-base text-stone-600">
+        Already have an account? <a href="{% url 'accounts:login' %}" class="font-semibold text-stone-900 underline">Sign in</a>
+    </p>
+</div>
+{% endblock %}

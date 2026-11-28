@@ -1,1 +1,86 @@
-# Busy_infotech_project
+﻿# Editorial Workflow
+
+A server-rendered Django application for a small newsroom. Writers draft stories in assigned sections; editors review, approve, schedule, publish, and track changes through an article timeline.
+
+## Features
+
+- Email/password accounts with writer and editor permissions. Public signup creates writer accounts only.
+- Section ownership, writer assignments, archive and restore.
+- Clear two-level writer assignments: section membership grants section visibility and draft creation; editors can assign up to two additional eligible writers to each article, and assigned co-writers can edit and submit it. The primary author is separate from those two slots.
+- Article lifecycle: Draft → In Review → Approved → Scheduled → Published. Editors cannot approve their own articles.
+- Post-publication revisions that replace live copy only when published, plus append-only timeline events and comments.
+- Server-side article search, section/status/author filters, sorting, and pagination.
+- Editor bulk schedule/unpublish with a result for each selected article; calendar CSV export.
+- Dashboard counts and breakdowns, an eight-week published chart, and overdue schedule alerts with dismissal per scheduled time.
+
+## Requirements
+
+- Python 3.12 or later (Django 6)
+- pip
+
+## Local setup
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver
+```
+
+Open <http://127.0.0.1:8000/>. The default local database is SQLite (`db.sqlite3`). The seed command creates demo users, sections, assignments, and sample articles. It is idempotent for users, sections, and assignments; sample articles are seeded only when the database has no articles.
+
+### Demo accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Editor | `maya.editor@newsroom.test` | `editor1234` |
+| Editor | `omar.editor@newsroom.test` | `editor1234` |
+| Writer | `elena.writer@newsroom.test` | `writer1234` |
+| Writer | `devon.writer@newsroom.test` | `writer1234` |
+
+These credentials are for local/demo use only. A pre-existing account with the same email is not reset by the seed command.
+
+## Configuration
+
+Settings load `.env` from the project root. `.env.example` documents the supported values:
+
+- `DJANGO_SECRET_KEY`: secret key (the fallback in settings is development-only).
+- `DJANGO_DEBUG`: `True` locally; set `False` for production.
+- `DJANGO_ALLOWED_HOSTS`: comma-separated host names.
+- `DJANGO_CSRF_TRUSTED_ORIGINS`: comma-separated trusted origins when needed.
+- `DATABASE_URL`: optional PostgreSQL URL. Leave empty to use SQLite. Only `postgres://` and `postgresql://` schemes are accepted.
+
+## Tests and checks
+
+```powershell
+python manage.py test
+python manage.py check
+python manage.py makemigrations --check --dry-run
+```
+
+The test suite exercises role enforcement, sections and assignments, lifecycle rules, revisions and history, article discovery, bulk actions, CSV export, and overdue alerts.
+
+## Deploy with Render
+
+The repository includes a Render Blueprint in `render.yaml`. Push the project to a Git repository, create a Blueprint in the Render dashboard, connect this repository, and apply the Blueprint. It provisions a Python web service and PostgreSQL database, generates `DJANGO_SECRET_KEY`, runs migrations and static collection during build, and checks `/healthz`.
+
+After the first successful deploy, run `python manage.py seed_demo` once from the Render Shell to create the reviewer demo accounts and sample articles. The demo passwords above are intentionally public and must not be reused for real accounts.
+
+The Blueprint currently selects Render's free Postgres tier. Render states that free Postgres databases expire 30 days after creation; use a paid database or a different persistent provider if the deployment must retain data longer. Free web services can also spin down while idle. See [Render's free service limits](https://render.com/docs/free).
+
+## Project layout
+
+- `accounts/`: custom user, authentication, role checks, and demo seed command.
+- `editorial/`: newsroom models, domain services, views, forms, migrations, and tests.
+- `templates/`: Django-rendered interface.
+- `config/`: Django settings and URL configuration.
+- `docs/`: architecture, schema, implementation plan, decisions, and available AI prompt record.
+
+See [Architecture](docs/architecture.md), [Schema](docs/schema.md), [Plan](docs/plan.md), [Decisions](docs/decisions.md), and [AI prompts](docs/ai-prompts.md).
+
+## Current status
+
+All ten required application goals are implemented. Render deployment configuration is prepared, but the Blueprint has not been connected to a hosting account or deployed. `SUBMISSION.md` still needs the repository/live URLs and final reviewer details.
