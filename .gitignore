@@ -4,9 +4,13 @@ build/
 .next/
 target/
 __pycache__/
+*.py[cod]
 venv/
 .env
 .env.local
 .env.*.local
 *.log
 .DS_Store
+db.sqlite3
+staticfiles/
+.pytest_cache/
