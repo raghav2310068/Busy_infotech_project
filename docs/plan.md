@@ -1,31 +1,23 @@
-# Plan
+﻿# Plan
 
-## How we broke the work into sessions
+## Build sequence
 
-Rather than building everything at once, we split the 10 mandatory goals into incremental, testable vertical slices (each committed separately with documentation updates):
+Work was organized as incremental vertical slices so authorization and domain rules existed before list, batch, and dashboard behavior depended on them.
 
-1. **Foundation & Goal 1 (Accounts and roles):** Git initialization, Django project scaffolding, custom email-authenticated `User` model (`editor` / `writer` roles), server-side permission guards, login/signup/logout views, and `seed_demo` command.
-2. **Goals 2 & 5 (Sections and writer assignments):** `Section` and `SectionAssignment` models, archive/restore workflow, writer assignment management, writer "My Sections" and "My Articles" views.
-3. **Goals 3, 4 & 9 (Articles, lifecycle state machine, revisions, immutable timeline):** `Article`, `ArticleRevision`, `ArticleEvent`, and `ArticleComment` models; `@transaction.atomic` service layer enforcing transitions, non-self-approval, auto-revert on editing approved/scheduled content, post-publish revisions, and append-only audit timeline.
-4. **Goal 6 (Finding articles):** Server-side search across title/body, filters (section, status, author), sorting, and pagination scoped by viewer role.
-5. **Goal 7 (Bulk actions and CSV export):** Multi-select bulk schedule and bulk unpublish returning per-article success/failure reasons, plus editorial calendar CSV export.
-6. **Goals 8 & 10 (Dashboard & overdue publish alerts):** Headline counts, status/section breakdowns, 8-week published chart via Chart.js, and overdue alert badge + per-schedule dismissal tracking.
-7. **Deployment & final review:** Rich demo seed data covering all 10 goals, end-to-end verification, free-tier deployment (Render + PostgreSQL), and final `SUBMISSION.md` / `docs/*.md` polish.
+1. **Foundation and accounts (Goal 1):** Django project, custom email user, role guards, login/signup, seed command.
+2. **Sections and assignments (Goals 2 and 5):** section lifecycle, writer assignment join model, scoped section and article access.
+3. **Articles, lifecycle, revisions, and history (Goals 3, 4, and 9):** transactional domain services, lifecycle enforcement, revisions, comments, and append-only timeline.
+4. **Discovery and batch operations (Goals 6 and 7):** database-side search/filters/sort/pagination, per-article bulk outcomes, calendar CSV.
+5. **Dashboard and overdue alerts (Goals 8 and 10):** aggregates and weekly chart, overdue schedule query, navigation count, and dismissal keyed to schedule.
+6. **Article-level collaboration:** keep section membership separate from specific story assignments; let editors assign no more than two additional eligible writers per article and permit those writers to edit/submit.
+7. **Review and documentation:** focused tests and complete setup/architecture/schema/decision/prompt documentation. Deployment preparation is now captured in a Render Blueprint; connecting the repository, applying the Blueprint, seeding the hosted database, and completing submission details remain.
 
-## Build order and why
+The first three slices appear in the repository's committed history. Later article lifecycle/dashboard changes were present in the working tree before this completion pass; this pass added Goals 6, 7, and 10 and updated documentation. The working tree changes should be reviewed and committed in meaningful increments; they have not been committed here.
 
-1. **Accounts and roles first:** Every later feature depends on knowing who the actor is (`editor` vs. `writer`) and enforcing authorization on the server before exposing UI.
-2. **Sections & assignments next:** Articles cannot exist without a section, and writer visibility/creation permissions depend directly on `SectionAssignment`.
-3. **Core article lifecycle + timeline + revisions together:** State transitions and the immutable timeline must be coupled inside the same atomic service functions so no status change or revision ever happens without an audit record.
-4. **Search, bulk actions, dashboard, and overdue alerts last:** Querying, batching, aggregating, and alerting sit cleanly on top of a verified data model.
+## Estimates and actual time
 
-## Estimated vs. actual time
+The original working notes estimated about 1.5 hours for accounts, 1.5 hours for sections/assignments, and 2 hours for lifecycle/revisions/history. A reliable actual-time log was not retained, so actual totals are unknown and are not reconstructed from memory. The new discovery, bulk, alert, and documentation slices had no recorded estimates.
 
-*(Updated progressively as sessions complete.)*
+## Tradeoffs and cuts
 
-- **Session 1 (Foundation + Goal 1):** Estimated ~1.5h — Complete (`accounts` app, custom email `User`, server-side role guards, 5 passing tests).
-- **Session 2 (Goals 2 & 5 — Sections & Assignments):** Estimated ~1.5h — Complete (`Section` & `SectionAssignment`, archive/restore, writer visibility scoping, section/assignment tests).
-
-## What was cut when running short
-
-*(None so far — focusing strictly on the 10 mandatory goals before considering any stretch ideas.)*
+No optional stretch feature was prioritized. Automatic scheduled publishing, passage-level comments, revision diffing, and a public preview are not implemented. The hosting configuration targets Render's free tier; its free PostgreSQL database expires after 30 days. The actual deploy and live `SUBMISSION.md` details remain outstanding.

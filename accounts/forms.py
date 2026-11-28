@@ -6,7 +6,7 @@ from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from .models import User
 
 INPUT_CLASS = (
-    "w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm "
+    "w-full rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-base "
     "text-stone-900 placeholder-stone-400 shadow-sm focus:border-stone-900 "
     "focus:outline-none focus:ring-2 focus:ring-stone-900/10"
 )

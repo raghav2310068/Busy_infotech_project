@@ -22,12 +22,28 @@ class AccountsAndRolesTests(TestCase):
             full_name="Elena Rostova",
             role=User.Role.WRITER,
         )
+        self.admin = User.objects.create_superuser(
+            email="admin@newsroom.test",
+            password="StrongPassword123!",
+            full_name="Site Admin",
+        )
+
+    def test_deployment_health_check_uses_database(self) -> None:
+        response = self.client.get("/healthz")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, b"ok")
 
     def test_role_properties(self) -> None:
         self.assertTrue(self.editor.is_editor)
         self.assertFalse(self.editor.is_writer)
+        self.assertFalse(self.editor.is_admin)
         self.assertTrue(self.writer.is_writer)
         self.assertFalse(self.writer.is_editor)
+        self.assertFalse(self.writer.is_admin)
+        self.assertTrue(self.admin.is_admin)
+        self.assertFalse(self.admin.is_editor)
+        self.assertFalse(self.admin.is_writer)
+        self.assertEqual(self.admin.role, User.Role.ADMIN)
 
     def test_email_login_success_and_failure(self) -> None:
         bad = self.client.post(
@@ -66,6 +82,10 @@ class AccountsAndRolesTests(TestCase):
         writer_resp = self.client.get(reverse("accounts:team"))
         self.assertEqual(writer_resp.status_code, 403)
 
+        self.client.force_login(self.admin)
+        admin_resp = self.client.get(reverse("accounts:team"))
+        self.assertEqual(admin_resp.status_code, 403)
+
         self.client.force_login(self.editor)
         editor_resp = self.client.get(reverse("accounts:team"))
         self.assertEqual(editor_resp.status_code, 200)
@@ -75,4 +95,21 @@ class AccountsAndRolesTests(TestCase):
     def test_require_editor_helper(self) -> None:
         with self.assertRaises(PermissionDenied):
             require_editor(self.writer)
+        with self.assertRaises(PermissionDenied):
+            require_editor(self.admin)
         require_editor(self.editor)
+
+    def test_signup_forces_writer_role_even_if_admin_submitted(self) -> None:
+        response = self.client.post(
+            reverse("accounts:signup"),
+            {
+                "full_name": "Attempted Admin",
+                "email": "attempted-admin@newsroom.test",
+                "role": User.Role.ADMIN,
+                "password1": "ComplexPass987!",
+                "password2": "ComplexPass987!",
+            },
+        )
+        self.assertRedirects(response, reverse("home"))
+        created = User.objects.get(email="attempted-admin@newsroom.test")
+        self.assertEqual(created.role, User.Role.WRITER)

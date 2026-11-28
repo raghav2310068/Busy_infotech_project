@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">
+    <div class="mb-6">
+        <a href="{{ cancel_url }}" class="text-sm font-medium text-stone-500 hover:text-stone-900">&larr; Back</a>
+        <h1 class="mt-2 font-serif text-3xl font-bold text-stone-900">{{ heading }}</h1>
+        {% if revert_notice %}
+        <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-base text-amber-900">
+            Saving content edits on an Approved or Scheduled piece automatically sends it back to <strong>In Review</strong> for re-approval.
+        </div>
+        {% endif %}
+    </div>
+
+    {% if form.non_field_errors %}
+    <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-base text-red-800">
+        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" class="space-y-5">
+        {% csrf_token %}
+        {% for field in form %}
+        <div>
+            <label for="{{ field.id_for_label }}" class="mb-1.5 block text-base font-medium text-stone-700">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<p class="mt-1 text-sm text-red-600">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="flex items-center gap-3 pt-2">
+            <button type="submit" class="rounded-lg bg-stone-900 px-5 py-2.5 text-base font-semibold text-white hover:bg-stone-800">
+                {{ submit_label }}
+            </button>
+            <a href="{{ cancel_url }}" class="rounded-lg border border-stone-300 px-5 py-2.5 text-base font-medium text-stone-700 hover:bg-stone-100">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

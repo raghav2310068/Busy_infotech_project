@@ -5,26 +5,26 @@
 {% block content %}
 <div class="space-y-6">
     <div>
-        <h1 class="font-serif text-2xl font-bold text-stone-900">Newsroom Team</h1>
-        <p class="mt-1 text-sm text-stone-600">Editor-only directory of active editors and writers.</p>
+        <h1 class="font-serif text-3xl font-bold text-stone-900">Newsroom Team</h1>
+        <p class="mt-1.5 text-base text-stone-600">Editor-only directory of newsroom accounts.</p>
     </div>
 
     <div class="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
-        <table class="min-w-full divide-y divide-stone-200 text-sm">
-            <thead class="bg-stone-50 text-left text-xs font-semibold uppercase tracking-wider text-stone-500">
+        <table class="min-w-full divide-y divide-stone-200 text-base">
+            <thead class="bg-stone-50 text-left text-sm font-semibold uppercase tracking-wider text-stone-500">
                 <tr>
-                    <th class="px-6 py-3">Name</th>
-                    <th class="px-6 py-3">Email</th>
-                    <th class="px-6 py-3">Role</th>
+                    <th class="px-6 py-3.5">Name</th>
+                    <th class="px-6 py-3.5">Email</th>
+                    <th class="px-6 py-3.5">Role</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-stone-200 bg-white">
                 {% for member in users %}
                 <tr>
-                    <td class="px-6 py-4 font-medium text-stone-900">{{ member.full_name }}</td>
+                    <td class="px-6 py-4 font-semibold text-stone-900">{{ member.full_name }}</td>
                     <td class="px-6 py-4 text-stone-600">{{ member.email }}</td>
                     <td class="px-6 py-4">
-                        <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {% if member.is_editor %}bg-amber-100 text-amber-900{% else %}bg-sky-100 text-sky-900{% endif %}">
+                        <span class="inline-flex rounded-full px-3 py-1 text-sm font-semibold {% if member.is_editor %}bg-amber-100 text-amber-900{% elif member.is_admin %}bg-purple-100 text-purple-900{% else %}bg-sky-100 text-sky-900{% endif %}">
                             {{ member.get_role_display }}
                         </span>
                     </td>

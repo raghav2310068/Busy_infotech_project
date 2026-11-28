@@ -1,61 +1,85 @@
-# Schema
+﻿# Schema
 
-*(Living schema documentation — updated as each goal's models and migrations are added.)*
+This document describes application-owned tables. Django also creates its standard auth, admin log, session, and migration tables. The custom user retains Django's password, login, staff, active, superuser, date-joined, group, and user-permission fields; its username and first/last-name fields are removed.
 
-## Tables implemented so far
+## Application tables
 
-### `accounts_user` (Goal 1)
+### `accounts_user`
 
-| Column | Type | Constraints / Notes |
-|---|---|---|
-| `id` | `BigAutoField` | Primary key |
-| `email` | `EmailField(254)` | `UNIQUE`, `NOT NULL`, used as `USERNAME_FIELD` |
-| `full_name` | `CharField(150)` | `NOT NULL` |
-| `role` | `CharField(20)` | `NOT NULL`, indexed, choices: `editor`, `writer` (default `writer`) |
-| `password` | `CharField(128)` | `NOT NULL`, Django PBKDF2/Argon2 hash |
-| `is_active` | `BooleanField` | `NOT NULL`, default `True` |
-| `is_staff` | `BooleanField` | `NOT NULL`, default `False` |
-| `is_superuser` | `BooleanField` | `NOT NULL`, default `False` |
-| `date_joined` | `DateTimeField` | `NOT NULL` |
-| `last_login` | `DateTimeField` | Nullable |
+- `id`: `BigAutoField` primary key.
+- `email`: unique `EmailField(254)`, required; authentication identifier.
+- `full_name`: required `CharField(150)`.
+- `role`: indexed `CharField(20)` with `writer`, `editor`, and `admin` choices; defaults to writer.
+- Django inherited auth fields: hashed `password`, nullable `last_login`, `is_superuser`, `is_staff`, `is_active`, and `date_joined`.
+- Django inherited relations: many-to-many groups and permissions, through Django-created join tables.
 
-### `editorial_section` (Goal 2)
+### `editorial_section`
 
-| Column | Type | Constraints / Notes |
-|---|---|---|
-| `id` | `BigAutoField` | Primary key |
-| `name` | `CharField(120)` | `UNIQUE`, `NOT NULL` |
-| `description` | `TextField` | `NOT NULL` (blank allowed) |
-| `owning_editor_id` | `ForeignKey(accounts_user)` | `ON DELETE PROTECT`, `NOT NULL` |
-| `is_archived` | `BooleanField` | `NOT NULL`, indexed, default `False` |
-| `archived_at` | `DateTimeField` | Nullable |
-| `created_at` | `DateTimeField` | `NOT NULL` |
-| `updated_at` | `DateTimeField` | `NOT NULL` |
+- `id`: `BigAutoField` primary key; `name`: unique `CharField(120)`; `description`: blankable `TextField`.
+- `owning_editor_id`: required user FK with `PROTECT` deletion and editor-only form/service validation.
+- `is_archived`: indexed boolean, default false; `archived_at`: nullable datetime.
+- `created_at`, `updated_at`: datetimes.
 
-### `editorial_sectionassignment` (Goal 5)
+### `editorial_sectionassignment`
 
-| Column | Type | Constraints / Notes |
-|---|---|---|
-| `id` | `BigAutoField` | Primary key |
-| `section_id` | `ForeignKey(editorial_section)` | `ON DELETE CASCADE`, `NOT NULL` |
-| `writer_id` | `ForeignKey(accounts_user)` | `ON DELETE CASCADE`, `NOT NULL` |
-| `assigned_by_id` | `ForeignKey(accounts_user)` | `ON DELETE SET NULL`, nullable |
-| `assigned_at` | `DateTimeField` | `NOT NULL` |
+- `id`: `BigAutoField`; `section_id`: section FK with cascade; `writer_id`: user FK with cascade; `assigned_by_id`: nullable user FK with `SET_NULL`; `assigned_at`: datetime.
+- Database unique constraint on `(section_id, writer_id)`; role validation is application-enforced.
+- This explicit join table implements the section↔writer many-to-many relation and records who assigned the writer and when.
 
-## Relationships (1:N vs. M:N)
+### `editorial_article`
 
-- **One-to-Many:** `User (editor) → Section` (`owning_editor`, `PROTECT` so an active section cannot be orphaned by deleting its owning editor).
-- **Many-to-Many:** `Section ↔ User (writer)` implemented via explicit join table `SectionAssignment` (`unique_section_writer_assignment` on `(section_id, writer_id)`) so we also capture `assigned_by` and `assigned_at`.
+- `id`: `BigAutoField`; required `section_id` FK (`PROTECT`); required `author_id` FK (`PROTECT`).
+- `title`: `CharField(255)`; `body`: `TextField`.
+- Indexed `status`: `CharField(20)` (`draft`, `in_review`, `approved`, `scheduled`, `published`).
+- Nullable indexed `scheduled_for` and `published_at` datetimes.
+- Nullable `approved_by_id` user FK (`SET_NULL`) and `approved_at` datetime.
+- `created_at`, indexed `updated_at` datetimes.
+- `assigned_writers`: many-to-many to users through `editorial_articlewriterassignment`; the `author_id` is a separate primary attribution and does not count as an additional assignee.
 
-## Database vs. Application Constraints
+### `editorial_articlewriterassignment`
 
-- **Database-enforced:** Unique `email` on `accounts_user`; unique `name` on `editorial_section`; unique `(section_id, writer_id)` on `editorial_sectionassignment`; `NOT NULL` on required profile, role, and ownership fields; `PROTECT` FK on `owning_editor`.
-- **Application-enforced:** `WriterSignupForm` hardcodes `role = Writer` on save so client-submitted role tampering cannot escalate privileges; `@editor_required` and `require_editor()` enforce editor-only endpoints; `editorial/services.py` verifies `owning_editor.is_editor`, `writer.is_writer`, and section visibility (`visible_sections_for` / `require_can_view_section`) because role-conditional business rules cannot be cleanly expressed as portable SQL check constraints across SQLite and PostgreSQL.
+- `id`: `BigAutoField`; `article_id`: article FK (`CASCADE`); `writer_id`: user FK (`PROTECT`); nullable `assigned_by_id` user FK (`SET_NULL`).
+- `slot`: positive small integer constrained to `1` or `2`; `assigned_at`: datetime.
+- Unique constraints on `(article_id, writer_id)` and `(article_id, slot)`. The slot check plus per-article slot uniqueness enforce no more than two additional writers at the database level.
+- The application only permits an editor to assign a writer already assigned to the article's section. Assigned writers can edit/submit unpublished content; they cannot approve or publish.
 
-## Deliberate Denormalizations
+### `editorial_articlerevision`
 
-*(None yet in Goal 1.)*
+- `id`: `BigAutoField`; `article_id` FK (`CASCADE`); `revision_number`: positive integer, unique per article; `created_by_id` user FK (`PROTECT`).
+- Snapshot fields: `title`, `body`, indexed `status`, nullable `scheduled_for`, `published_at`, `approved_by_id` (`SET_NULL`), and `approved_at`.
+- `created_at`, `updated_at` datetimes. Revision rows have their own lifecycle; publishing a revision copies its content to the article.
 
-## What would break first at 100x the data
+### `editorial_articleevent`
 
-*(To be evaluated once full article, search, timeline, and dashboard queries are in place.)*
+- `id`: `BigAutoField`; required `article_id` FK (`CASCADE`); nullable `revision_id` FK (`CASCADE`); required `actor_id` FK (`PROTECT`).
+- `event_type`, `old_status`, `new_status`, `note`, and indexed `created_at` record creation, edits, transitions, and revision activity.
+- Model and queryset protections prevent application-level updates/deletes; Django admin is read-only.
+
+### `editorial_articlecomment`
+
+- `id`: `BigAutoField`; required `article_id` FK (`CASCADE`), `author_id` FK (`PROTECT`), `body`, indexed `created_at`.
+- Model and queryset protections prevent application-level updates/deletes; Django admin is read-only.
+
+### `editorial_overduealertdismissal`
+
+- `id`: `BigAutoField`; `article_id` FK (`CASCADE`); `scheduled_for` datetime snapshot; nullable `dismissed_by_id` user FK (`SET_NULL`); `dismissed_at` datetime.
+- Unique database constraint on `(article_id, scheduled_for)` makes dismissal specific to one schedule. A new schedule timestamp can alert again.
+
+## Relationships
+
+- A user may own many sections; each section has one owning editor.
+- Sections and writers are many-to-many through `SectionAssignment`.
+- A section has many articles; an author has many articles.
+- Each article has a primary author and up to two additional writers through `ArticleWriterAssignment`.
+- Articles have many revisions, events, comments, and schedule-specific dismissals.
+- Users can author many revisions, events, comments, and dismissals.
+
+## Constraint placement
+
+Database constraints include primary keys, unique email and section name, unique section/writer assignment, unique article/writer assignment, unique article/assignee-slot plus the two-slot check constraint, unique revision number per article, unique dismissal per article/schedule, foreign keys, and required/nullability constraints. Role rules, visibility, non-self-approval, legal lifecycle transitions, future schedule validation, and append-only history are enforced in forms, views, and domain services/model methods. The limit of two additional article writers is also database-enforced by the two valid slot numbers. SQLite/PostgreSQL do not receive portable database constraints for the other role-dependent rules.
+
+There is no deliberate denormalization. The dashboard and overdue count are calculated from current article rows; dismissal history is retained separately by schedule timestamp.
+
+## At 100× the current data
+
+The first pressure points are likely full-body `icontains` search, dashboard aggregation and timeline reads, and the count query run for the editor navigation. PostgreSQL full-text indexes, targeted composite indexes, query profiling, and caching/async dashboard aggregation are potential next steps after measurement. The current page size is fixed at 20.

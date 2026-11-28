@@ -27,10 +27,10 @@ class UserManager(BaseUserManager):
         return self._create_user(email, password, **extra_fields)
 
     def create_superuser(self, email: str, password: str | None = None, **extra_fields):
-        """Create and save a superuser (defaults to editor role)."""
+        """Create and save a superuser (defaults to admin role)."""
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
-        extra_fields.setdefault("role", User.Role.EDITOR)
+        extra_fields.setdefault("role", User.Role.ADMIN)
 
         if extra_fields.get("is_staff") is not True:
             raise ValueError("Superuser must have is_staff=True.")
@@ -40,11 +40,12 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractUser):
-    """Newsroom user authenticating by email with an explicit editor or writer role."""
+    """Newsroom user authenticating by email with an explicit editor, writer, or admin role."""
 
     class Role(models.TextChoices):
         EDITOR = "editor", "Editor"
         WRITER = "writer", "Writer"
+        ADMIN = "admin", "Admin"
 
     username = None
     first_name = None
@@ -79,3 +80,8 @@ class User(AbstractUser):
     def is_writer(self) -> bool:
         """Return True when this user holds the writer role."""
         return self.role == self.Role.WRITER
+
+    @property
+    def is_admin(self) -> bool:
+        """Return True when this user holds the admin role."""
+        return self.role == self.Role.ADMIN

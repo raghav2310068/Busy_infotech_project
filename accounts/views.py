@@ -7,6 +7,8 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
 
+from editorial.services import dashboard_metrics_for, visible_sections_for
+
 from .forms import EmailLoginForm, WriterSignupForm
 from .models import User
 from .permissions import editor_required
@@ -44,8 +46,15 @@ def signup_view(request):
 
 @login_required
 def home_view(request):
-    """Landing view summarizing the signed-in user's role and capabilities."""
-    return render(request, "home.html")
+    """Landing dashboard summarizing role capabilities, metrics, breakdowns, and recent work."""
+    context: dict = {}
+    if not request.user.is_admin:
+        context["dashboard"] = dashboard_metrics_for(request.user)
+        context["can_create_article"] = request.user.is_editor or (
+            request.user.is_writer
+            and visible_sections_for(request.user, include_archived=False).exists()
+        )
+    return render(request, "home.html", context)
 
 
 @editor_required
