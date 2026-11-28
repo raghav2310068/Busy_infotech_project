@@ -89,4 +89,4 @@ See [Architecture](docs/architecture.md), [Schema](docs/schema.md), [Plan](docs/
 
 ## Current status
 
-All ten required application goals are implemented. The application is deployed at <https://editorial-workflow-3zxz.onrender.com>; demo accounts are available on the hosted site only if `seed_demo` has been run against its database. See [SUBMISSION.md](SUBMISSION.md) for the reviewer links, credentials, and deployment notes.
+All ten required application goals are implemented. The application is deployed at <https://editorial-workflow-3zxz.onrender.com>, and its database has been seeded with the demo accounts and sample articles. See [SUBMISSION.md](SUBMISSION.md) for the reviewer links, credentials, and deployment notes.

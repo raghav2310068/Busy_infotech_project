@@ -8,7 +8,7 @@
 ## Notes for the reviewer
 
 - The web service uses Render's free tier and may take up to a minute to wake after inactivity.
-- The demo credentials below are created by `python manage.py seed_demo`. They work on the hosted site only if that command has been run against its database. Public signup creates writer accounts only; the first editor must be provisioned by a superuser. After that, writer promotions require approval from two distinct editors.
+- The hosted database has been seeded with the demo accounts and sample articles using `python manage.py seed_demo`. The credentials below are available on the hosted site. Public signup creates writer accounts only; the first editor must be provisioned by a superuser. After that, writer promotions require approval from two distinct editors.
 - The Render Blueprint uses Render's free PostgreSQL tier, which expires after 30 days. Use a persistent paid database for long-term data retention.
 - Scheduled publication is manual: editors receive overdue alerts and publish articles from the workflow.
 
