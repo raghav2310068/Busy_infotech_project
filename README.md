@@ -73,7 +73,7 @@ The test suite exercises role enforcement, sections and assignments, lifecycle r
 
 The repository includes a Render Blueprint in `render.yaml`. Push the project to a Git repository, create a Blueprint in the Render dashboard, connect this repository, and apply the Blueprint. It provisions a Python web service and PostgreSQL database, generates `DJANGO_SECRET_KEY`, runs migrations and static collection during build, and checks `/healthz`.
 
-After the first successful deploy, run `python manage.py seed_demo` once from the Render Shell to create the reviewer demo accounts and sample articles. The demo passwords above are intentionally public and must not be reused for real accounts.
+The `seed_demo` command creates the reviewer demo accounts and sample articles. The Render Blueprint does not run it automatically; run it once against the deployment database using an available one-off command mechanism before relying on the demo credentials. The demo passwords above are intentionally public and must not be reused for real accounts.
 
 The Blueprint currently selects Render's free Postgres tier. Render states that free Postgres databases expire 30 days after creation; use a paid database or a different persistent provider if the deployment must retain data longer. Free web services can also spin down while idle. See [Render's free service limits](https://render.com/docs/free).
 
@@ -89,4 +89,4 @@ See [Architecture](docs/architecture.md), [Schema](docs/schema.md), [Plan](docs/
 
 ## Current status
 
-All ten required application goals are implemented. Render deployment configuration is prepared, but the Blueprint has not been connected to a hosting account or deployed. `SUBMISSION.md` still needs the repository/live URLs and final reviewer details.
+All ten required application goals are implemented. The application is deployed at <https://editorial-workflow-3zxz.onrender.com>; demo accounts are available on the hosted site only if `seed_demo` has been run against its database. See [SUBMISSION.md](SUBMISSION.md) for the reviewer links, credentials, and deployment notes.
