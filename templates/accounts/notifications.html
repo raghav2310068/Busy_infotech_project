@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div>
+        <h1 class="font-serif text-3xl font-bold text-stone-900">Notifications</h1>
+        <p class="mt-1 text-stone-600">Article assignments and editor promotion updates for your account.</p>
+    </div>
+    <div class="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
+        {% for notification in notifications %}
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-stone-100 px-6 py-4 last:border-0 {% if not notification.read_at %}bg-amber-50/60{% endif %}">
+            <div>
+                <p class="font-medium text-stone-900">{{ notification.message }}</p>
+                <p class="mt-1 text-sm text-stone-500">{{ notification.created_at|date:"M j, Y g:i A" }}{% if not notification.read_at %} · Unread{% endif %}</p>
+            </div>
+            {% if notification.url %}
+            <form method="post" action="{% url 'accounts:notification_read' notification.pk %}">
+                {% csrf_token %}
+                <button class="rounded-md border border-stone-300 px-3 py-1.5 text-sm font-semibold text-stone-700 hover:bg-stone-50">Open</button>
+            </form>
+            {% elif not notification.read_at %}
+            <form method="post" action="{% url 'accounts:notification_read' notification.pk %}">
+                {% csrf_token %}
+                <button class="rounded-md border border-stone-300 px-3 py-1.5 text-sm font-semibold text-stone-700 hover:bg-stone-50">Mark read</button>
+            </form>
+            {% endif %}
+        </div>
+        {% empty %}<p class="px-6 py-5 text-stone-500">You have no notifications.</p>{% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -3,6 +3,7 @@
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.db.models import Q
 
 
 class UserManager(BaseUserManager):
@@ -85,3 +86,54 @@ class User(AbstractUser):
     def is_admin(self) -> bool:
         """Return True when this user holds the admin role."""
         return self.role == self.Role.ADMIN
+
+
+class EditorPromotionRequest(models.Model):
+    """A writer promotion requiring approval from two distinct editors."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        APPROVED = "approved", "Approved"
+
+    writer = models.ForeignKey(User, on_delete=models.CASCADE, related_name="promotion_requests")
+    requested_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name="promotion_requests_created")
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["writer"], condition=Q(status="pending"), name="one_pending_editor_promotion_per_writer"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"Promote {self.writer} ({self.status})"
+
+
+class EditorPromotionApproval(models.Model):
+    """One distinct editor's approval for a promotion request."""
+
+    promotion_request = models.ForeignKey(EditorPromotionRequest, on_delete=models.CASCADE, related_name="approvals")
+    editor = models.ForeignKey(User, on_delete=models.PROTECT, related_name="editor_promotion_approvals")
+    approved_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["promotion_request", "editor"], name="unique_editor_promotion_approval")
+        ]
+
+
+class Notification(models.Model):
+    """Persistent in-app notification for a newsroom user."""
+
+    recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notifications")
+    message = models.CharField(max_length=255)
+    url = models.CharField(max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    read_at = models.DateTimeField(null=True, blank=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]

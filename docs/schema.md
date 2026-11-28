@@ -13,6 +13,22 @@ This document describes application-owned tables. Django also creates its standa
 - Django inherited auth fields: hashed `password`, nullable `last_login`, `is_superuser`, `is_staff`, `is_active`, and `date_joined`.
 - Django inherited relations: many-to-many groups and permissions, through Django-created join tables.
 
+### `accounts_editorpromotionrequest`
+
+- `id`: primary key; `writer_id` and `requested_by_id`: user foreign keys. The requester must be an editor and target must be a writer (service-enforced).
+- `status`: indexed `pending` or `approved`; `created_at`; nullable `approved_at`.
+- A conditional unique constraint allows at most one pending request per writer. The requester's approval is recorded as the first approval.
+
+### `accounts_editorpromotionapproval`
+
+- `id`: primary key; `promotion_request_id` and `editor_id` foreign keys; `approved_at` timestamp.
+- Unique `(promotion_request_id, editor_id)` prevents duplicate approvals by one editor. Promotion requires two distinct editor rows; the requester cannot cast the second approval.
+
+### `accounts_notification`
+
+- `id`: primary key; `recipient_id` user FK; `message`; optional internal `url`; `created_at`; nullable indexed `read_at`.
+- Used for article assignment and editor promotion notices. Each user sees only their own notifications.
+
 ### `editorial_section`
 
 - `id`: `BigAutoField` primary key; `name`: unique `CharField(120)`; `description`: blankable `TextField`.
@@ -73,10 +89,11 @@ This document describes application-owned tables. Django also creates its standa
 - Each article has a primary author and up to two additional writers through `ArticleWriterAssignment`.
 - Articles have many revisions, events, comments, and schedule-specific dismissals.
 - Users can author many revisions, events, comments, and dismissals.
+- Users receive notifications and can request or approve editor promotions; each promotion stores its distinct editor approvals.
 
 ## Constraint placement
 
-Database constraints include primary keys, unique email and section name, unique section/writer assignment, unique article/writer assignment, unique article/assignee-slot plus the two-slot check constraint, unique revision number per article, unique dismissal per article/schedule, foreign keys, and required/nullability constraints. Role rules, visibility, non-self-approval, legal lifecycle transitions, future schedule validation, and append-only history are enforced in forms, views, and domain services/model methods. The limit of two additional article writers is also database-enforced by the two valid slot numbers. SQLite/PostgreSQL do not receive portable database constraints for the other role-dependent rules.
+Database constraints include primary keys, unique email and section name, unique section/writer assignment, unique article/writer assignment, unique article/assignee-slot plus the two-slot check constraint, unique revision number per article, unique dismissal per article/schedule, unique editor approval per request, one pending promotion per writer, foreign keys, and required/nullability constraints. Role rules, visibility, two-distinct-editor promotion quorum, non-self-approval, legal lifecycle transitions, future schedule validation, and append-only history are enforced in forms, views, and domain services/model methods. The limit of two additional article writers is also database-enforced by the two valid slot numbers. SQLite/PostgreSQL do not receive portable database constraints for the other role-dependent rules.
 
 There is no deliberate denormalization. The dashboard and overdue count are calculated from current article rows; dismissal history is retained separately by schedule timestamp.
 

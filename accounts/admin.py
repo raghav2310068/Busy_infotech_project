@@ -3,7 +3,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from .models import User
+from .models import EditorPromotionApproval, EditorPromotionRequest, Notification, User
 
 
 @admin.register(User)
@@ -31,3 +31,22 @@ class UserAdmin(BaseUserAdmin):
             },
         ),
     )
+
+
+@admin.register(EditorPromotionRequest)
+class EditorPromotionRequestAdmin(admin.ModelAdmin):
+    list_display = ("writer", "requested_by", "status", "created_at", "approved_at")
+    list_filter = ("status",)
+    readonly_fields = ("created_at", "approved_at")
+
+
+@admin.register(EditorPromotionApproval)
+class EditorPromotionApprovalAdmin(admin.ModelAdmin):
+    list_display = ("promotion_request", "editor", "approved_at")
+    readonly_fields = ("approved_at",)
+
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = ("recipient", "message", "created_at", "read_at")
+    readonly_fields = ("created_at", "read_at")

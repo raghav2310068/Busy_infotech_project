@@ -7,7 +7,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Exists, Max, OuterRef, Q, QuerySet
 from django.utils import timezone
 
-from accounts.models import User
+from accounts.models import Notification, User
 from accounts.permissions import require_authenticated, require_editor
 
 from .models import (
@@ -270,6 +270,11 @@ def assign_writer_to_article(*, actor: User, article: Article, writer: User) -> 
         actor=actor,
         event_type=ArticleEvent.EventType.WRITER_ASSIGNED,
         note=f"{writer.full_name} assigned as writer {slot}.",
+    )
+    Notification.objects.create(
+        recipient=writer,
+        message=f'You were assigned to the article "{locked_article.title}".',
+        url=f"/articles/{locked_article.pk}/",
     )
     return assignment
 

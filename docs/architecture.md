@@ -27,9 +27,13 @@ There are two distinct relationships. A **section assignment** is newsroom membe
 
 The article assignment join table has only two slot values and a unique `(article, slot)` constraint, so the database cannot store a third additional writer. A transactional service also enforces editor-only assignment, section eligibility, and duplicate prevention. Direct article assignment keeps article access if section membership is later removed, while archived sections remain hidden from writers.
 
+## Editor promotions and notifications
+
+An editor starts a promotion request for a writer from the Team page. The requesting editor is recorded as approval one; a different editor must approve the pending request. Approval is transactional, the writer role changes only once two distinct editors have approved, and a partial unique constraint allows only one pending request per writer. The promoted account and both participating editors receive in-app notifications. Article assignment also creates an inbox notification for the writer. The shared navigation shows unread counts; notification links mark their item read and open the relevant article or Team page. Public signup continues to create writers only, so a first editor must be provisioned through Django Admin by a superuser.
+
 ## Design boundaries
 
 - No separate SPA or REST API: templates and form submissions keep UI validation and server authorization in one application.
-- No public editor registration: signup assigns the writer role server-side.
+- No public editor registration: signup assigns the writer role server-side; subsequent writer promotions require two distinct editor approvals.
 - No background scheduler currently publishes articles automatically. Overdue alerts identify scheduled articles that remain unpublished after their target time; an editor must publish them.
 - Timeline immutability is enforced in model/queryset operations and Django admin, not against direct database access by a database owner.

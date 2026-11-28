@@ -16,6 +16,7 @@
                     <th class="px-6 py-3.5">Name</th>
                     <th class="px-6 py-3.5">Email</th>
                     <th class="px-6 py-3.5">Role</th>
+                    <th class="px-6 py-3.5">Actions</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-stone-200 bg-white">
@@ -28,10 +29,41 @@
                             {{ member.get_role_display }}
                         </span>
                     </td>
+                    <td class="px-6 py-4">
+                        {% if member.is_writer %}
+                        <form method="post" action="{% url 'accounts:request_editor_promotion' member.pk %}">
+                            {% csrf_token %}
+                            <button class="rounded-md border border-amber-300 px-3 py-1.5 text-sm font-semibold text-amber-900 hover:bg-amber-50">Request editor promotion</button>
+                        </form>
+                        {% else %}<span class="text-stone-400">—</span>{% endif %}
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+
+    <section class="space-y-3">
+        <div>
+            <h2 class="font-serif text-2xl font-bold text-stone-900">Pending editor promotions</h2>
+            <p class="text-stone-600">The requesting editor supplies the first approval. A different editor must approve to promote the writer.</p>
+        </div>
+        <div class="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
+            {% for promotion in promotions %}
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-stone-100 px-6 py-4 last:border-0">
+                <div>
+                    <p class="font-semibold text-stone-900">{{ promotion.writer.full_name }} → Editor</p>
+                    <p class="text-sm text-stone-600">Requested by {{ promotion.requested_by.full_name }} · {{ promotion.approvals.count }}/2 approvals</p>
+                </div>
+                {% if promotion.requested_by_id != user.id %}
+                <form method="post" action="{% url 'accounts:approve_editor_promotion' promotion.pk %}">
+                    {% csrf_token %}
+                    <button class="rounded-md bg-stone-900 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-700">Approve promotion</button>
+                </form>
+                {% else %}<span class="text-sm text-stone-500">Waiting for another editor</span>{% endif %}
+            </div>
+            {% empty %}<p class="px-6 py-5 text-stone-500">No pending promotion requests.</p>{% endfor %}
+        </div>
+    </section>
 </div>
 {% endblock %}

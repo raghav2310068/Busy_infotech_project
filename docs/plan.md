@@ -14,6 +14,10 @@ Work was organized as incremental vertical slices so authorization and domain ru
 
 The first three slices appear in the repository's committed history. Later article lifecycle/dashboard changes were present in the working tree before this completion pass; this pass added Goals 6, 7, and 10 and updated documentation. The working tree changes should be reviewed and committed in meaningful increments; they have not been committed here.
 
+## Follow-up feature
+
+Editor promotion now uses a two-editor approval workflow: one editor requests the promotion and a different editor approves it before the writer's role changes. Article assignments and completed promotions create persistent in-app notifications. A new deployment still needs its initial editor or superuser provisioned through Django Admin.
+
 ## Estimates and actual time
 
 The original working notes estimated about 1.5 hours for accounts, 1.5 hours for sections/assignments, and 2 hours for lifecycle/revisions/history. A reliable actual-time log was not retained, so actual totals are unknown and are not reconstructed from memory. The new discovery, bulk, alert, and documentation slices had no recorded estimates.
