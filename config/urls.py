@@ -9,4 +9,5 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", home_view, name="home"),
     path("", include("accounts.urls")),
+    path("", include("editorial.urls")),
 ]

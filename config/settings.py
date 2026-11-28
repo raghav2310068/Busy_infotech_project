@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "accounts",
+    "editorial",
 ]
 
 HAS_WHITENOISE = importlib.util.find_spec("whitenoise") is not None

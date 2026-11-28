@@ -5,7 +5,7 @@
 ## Moving pieces and how they talk to each other
 
 - **Browser:** Renders server-generated HTML styled with Tailwind CSS (CDN), using minimal vanilla JS + Chart.js where dynamic behavior is needed. Communicates with Django over standard HTTPS form submissions and `GET`/`POST` requests with Django CSRF protection and HTTP-only session cookies.
-- **Django Web Server (`config/`, `accounts/`):** Handles routing, session authentication (`accounts.User` via email/password), server-side authorization (`accounts/permissions.py`), and rendering templates (`templates/`).
+- **Django Web Server (`config/`, `accounts/`, `editorial/`):** Handles routing, session authentication (`accounts.User` via email/password), server-side authorization (`accounts/permissions.py`), transactional domain services (`editorial/services.py`), and rendering templates (`templates/`).
 - **Database:** Local SQLite (`db.sqlite3`) during offline development, or managed PostgreSQL via `DATABASE_URL` in production.
 
 ## Where each piece runs

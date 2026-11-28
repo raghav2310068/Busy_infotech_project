@@ -16,11 +16,16 @@
                 {% endif %}
             </p>
         </div>
-        {% if user.is_editor %}
-        <a href="{% url 'accounts:team' %}" class="rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800">
-            View Team Directory
-        </a>
-        {% endif %}
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'editorial:section_list' %}" class="rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800">
+                {% if user.is_editor %}Manage Sections{% else %}My Sections{% endif %}
+            </a>
+            {% if user.is_editor %}
+            <a href="{% url 'accounts:team' %}" class="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100">
+                View Team Directory
+            </a>
+            {% endif %}
+        </div>
     </div>
 </div>
 {% endblock %}

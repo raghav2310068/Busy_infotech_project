@@ -23,7 +23,8 @@ Rather than building everything at once, we split the 10 mandatory goals into in
 
 *(Updated progressively as sessions complete.)*
 
-- **Session 1 (Foundation + Goal 1):** Estimated ~1.5h — In progress.
+- **Session 1 (Foundation + Goal 1):** Estimated ~1.5h — Complete (`accounts` app, custom email `User`, server-side role guards, 5 passing tests).
+- **Session 2 (Goals 2 & 5 — Sections & Assignments):** Estimated ~1.5h — Complete (`Section` & `SectionAssignment`, archive/restore, writer visibility scoping, section/assignment tests).
 
 ## What was cut when running short
 
