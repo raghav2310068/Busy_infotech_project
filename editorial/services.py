@@ -492,7 +492,7 @@ def schedule_article(*, actor: User, article: Article, scheduled_for: datetime |
         event_type=ArticleEvent.EventType.STATUS_CHANGED,
         old_status=ArticleStatus.APPROVED,
         new_status=ArticleStatus.SCHEDULED,
-        note=f"Scheduled to publish at {target_time.strftime('%Y-%m-%d %H:%M UTC')}.",
+        note=f"Scheduled to publish at {timezone.localtime(target_time).strftime('%Y-%m-%d %H:%M IST')}.",
     )
     return article
 
@@ -701,7 +701,7 @@ def schedule_revision(
         event_type=ArticleEvent.EventType.REVISION_STATUS_CHANGED,
         old_status=ArticleStatus.APPROVED,
         new_status=ArticleStatus.SCHEDULED,
-        note=f"Revision #{revision.revision_number} scheduled for {target_time.strftime('%Y-%m-%d %H:%M UTC')}.",
+        note=f"Revision #{revision.revision_number} scheduled for {timezone.localtime(target_time).strftime('%Y-%m-%d %H:%M IST')}.",
     )
     return revision
 

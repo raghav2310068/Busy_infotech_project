@@ -55,6 +55,8 @@ Settings load `.env` from the project root. `.env.example` documents the support
 - `DJANGO_CSRF_TRUSTED_ORIGINS`: comma-separated trusted origins when needed.
 - `DATABASE_URL`: optional PostgreSQL URL. Leave empty to use SQLite. Only `postgres://` and `postgresql://` schemes are accepted.
 
+The application uses India Standard Time (`Asia/Kolkata`) for schedule forms and displayed dates. Existing database timestamps remain stored as UTC and are shown in IST.
+
 ## Editor promotions and notifications
 
 An editor can open **Team** and request promotion for a writer. The request counts as the first editor approval; a different editor must approve it on the same page. Only then does the account become an editor. The promoted user and both participating editors receive an in-app notification in **Inbox**. Article assignees receive an inbox notification when an editor assigns them. Public signup remains writer-only. To establish the first editor in a new deployment, a superuser must create or update the account in Django Admin; this workflow is for promoting writers after the newsroom has editors.
