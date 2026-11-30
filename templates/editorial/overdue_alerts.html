@@ -5,11 +5,11 @@
 {% block content %}
 <div class="space-y-6">
     <div>
-        <h1 class="font-serif text-4xl font-bold text-stone-900">Overdue publish alerts</h1>
+        <h1 class="font-serif text-3xl font-bold text-stone-900 sm:text-4xl">Overdue publish alerts</h1>
         <p class="mt-2 text-stone-600">Scheduled articles whose publish time has passed and that are still waiting to go live.</p>
     </div>
     {% if overdue_articles %}
-    <div class="overflow-hidden rounded-xl border border-red-200 bg-white shadow-sm">
+    <div class="overflow-x-auto rounded-xl border border-red-200 bg-white shadow-sm">
         <table class="min-w-full divide-y divide-stone-200">
             <thead class="bg-red-50 text-left text-sm font-semibold uppercase tracking-wide text-red-900"><tr><th class="px-5 py-3">Article</th><th class="px-5 py-3">Section</th><th class="px-5 py-3">Author</th><th class="px-5 py-3">Was due</th><th class="px-5 py-3">Action</th></tr></thead>
             <tbody class="divide-y divide-stone-200">{% for article in overdue_articles %}<tr><td class="px-5 py-4"><a class="font-semibold hover:underline" href="{% url 'editorial:article_detail' article.pk %}">{{ article.title }}</a></td><td class="px-5 py-4">{{ article.section.name }}</td><td class="px-5 py-4">{{ article.author.full_name }}</td><td class="px-5 py-4">{{ article.scheduled_for|date:"M j, Y H:i" }}</td><td class="px-5 py-4"><form method="post" action="{% url 'editorial:overdue_alert_dismiss' article.pk %}">{% csrf_token %}<button class="rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold hover:bg-stone-50">Dismiss</button></form></td></tr>{% endfor %}</tbody>

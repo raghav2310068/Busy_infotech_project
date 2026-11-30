@@ -10,32 +10,33 @@
 <body class="min-h-screen bg-stone-50 text-base leading-relaxed text-stone-900 antialiased">
     {% if user.is_authenticated %}
     <header class="border-b border-stone-200 bg-white">
-        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-            <div class="flex items-center gap-8">
-                <a href="{% url 'home' %}" class="flex items-center gap-2.5 font-serif text-2xl font-bold tracking-tight text-stone-900">
+        <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-3 sm:px-6 xl:flex-row xl:items-center xl:justify-between lg:px-8">
+            <div class="flex min-w-0 flex-col gap-1 xl:flex-row xl:items-center xl:gap-6">
+                <a href="{% url 'home' %}" class="flex items-center gap-2.5 font-serif text-xl font-bold tracking-tight text-stone-900 sm:text-2xl">
                     <span class="inline-flex h-9 w-9 items-center justify-center rounded-md bg-stone-900 font-sans text-sm font-bold text-white">EW</span>
                     <span>Editorial Desk</span>
                 </a>
-                <nav class="hidden items-center gap-1.5 md:flex">
-                    <a href="{% url 'home' %}" class="rounded-md px-3.5 py-2 text-base font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900">Home</a>
+                <nav class="flex max-w-full flex-nowrap items-center gap-1 overflow-x-auto whitespace-nowrap pb-1 md:pb-0">
+                    <a href="{% url 'home' %}" class="shrink-0 rounded-md px-2.5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900 sm:text-base">Home</a>
                     {% if user.is_editor %}
-                    <a href="{% url 'editorial:section_list' %}" class="rounded-md px-3.5 py-2 text-base font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900">Sections</a>
-                    <a href="{% url 'editorial:article_list' %}" class="rounded-md px-3.5 py-2 text-base font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900">Articles</a>
-                    <a href="{% url 'editorial:overdue_alerts' %}" class="rounded-md px-3.5 py-2 text-base font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900">Overdue{% if overdue_alert_count %}<span class="ml-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-800">{{ overdue_alert_count }}</span>{% endif %}</a>
-                    <a href="{% url 'accounts:team' %}" class="rounded-md px-3.5 py-2 text-base font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900">Team</a>
+                    <a href="{% url 'editorial:section_list' %}" class="shrink-0 rounded-md px-2.5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900 sm:text-base">Sections</a>
+                    <a href="{% url 'editorial:article_list' %}" class="shrink-0 rounded-md px-2.5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900 sm:text-base">Articles</a>
+                    <a href="{% url 'editorial:overdue_alerts' %}" class="shrink-0 rounded-md px-2.5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900 sm:text-base">Overdue{% if overdue_alert_count %}<span class="ml-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-800">{{ overdue_alert_count }}</span>{% endif %}</a>
+                    <a href="{% url 'accounts:team' %}" class="shrink-0 rounded-md px-2.5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900 sm:text-base">Team</a>
+                    <a href="{% url 'editorial:calendar_csv' %}" class="shrink-0 rounded-md px-2.5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900 sm:text-base xl:hidden">Calendar CSV</a>
                     {% elif user.is_writer %}
-                    <a href="{% url 'editorial:section_list' %}" class="rounded-md px-3.5 py-2 text-base font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900">My Sections</a>
-                    <a href="{% url 'editorial:my_articles' %}" class="rounded-md px-3.5 py-2 text-base font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900">My Articles</a>
-                    <a href="{% url 'editorial:article_list' %}" class="rounded-md px-3.5 py-2 text-base font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900">All Articles</a>
+                    <a href="{% url 'editorial:section_list' %}" class="shrink-0 rounded-md px-2.5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900 sm:text-base">My Sections</a>
+                    <a href="{% url 'editorial:my_articles' %}" class="shrink-0 rounded-md px-2.5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900 sm:text-base">My Articles</a>
+                    <a href="{% url 'editorial:article_list' %}" class="shrink-0 rounded-md px-2.5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 hover:text-stone-900 sm:text-base">All Articles</a>
                     {% endif %}
                 </nav>
             </div>
-            <div class="flex items-center gap-4">
+            <div class="flex items-center justify-between gap-2 xl:justify-end xl:gap-3">
                 {% if user.is_editor %}
-                <a href="{% url 'editorial:calendar_csv' %}" class="rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100">Calendar CSV</a>
+                <a href="{% url 'editorial:calendar_csv' %}" class="hidden rounded-lg border border-stone-300 bg-white px-3.5 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100 xl:inline-flex">Calendar CSV</a>
                 {% endif %}
                 <a href="{% url 'accounts:notifications' %}" class="rounded-md px-3 py-2 text-sm font-semibold text-stone-700 hover:bg-stone-100">Inbox{% if unread_notification_count %}<span class="ml-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-800">{{ unread_notification_count }}</span>{% endif %}</a>
-                <div class="text-right">
+                <div class="hidden text-right xl:block">
                     <div class="text-base font-semibold text-stone-900">{{ user.full_name }}</div>
                 </div>
                 <span class="inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold {% if user.is_editor %}bg-amber-100 text-amber-900{% elif user.is_admin %}bg-purple-100 text-purple-900{% else %}bg-sky-100 text-sky-900{% endif %}">
