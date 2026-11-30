@@ -2,21 +2,21 @@
 
 ## Project ownership and scope
 
-This is the project author's newsroom workflow application. The application structure and its existing account, section, article lifecycle, revision, history, and dashboard work were already present when this development session began. The author set the requirements, chose which work to continue, and made the product decisions recorded below. AI assistance was used as a development aid for repository review, selected implementation tasks, and documentation; this record does not attribute the whole project to AI.
+This is my newsroom workflow project. The account, section, article lifecycle, revision, history, and dashboard features were already in place when this session began. I chose what to work on next and set the requirements and product decisions. I used AI as a helper for reviewing the repository, selected implementation work, and documentation; it did not create the whole project.
 
 ## Author decisions and direction
 
-- Asked for a repository review to understand what was complete and what remained.
-- Directed the work to continue through the remaining requirements and to complete the README and project documentation.
-- Clarified the collaboration rule: an article can have up to two additional assigned writers, separate from its primary author, and assigned co-writers can edit the story.
-- Kept deployment and submission details as a separate concern from the feature implementation.
+- I asked for a repository review to see what was complete and what still needed work.
+- I asked to continue through the remaining requirements and finish the README and project documentation.
+- I clarified that a story can have two additional assigned writers besides its primary author, and that assigned co-writers should be able to edit it.
+- I kept deployment and submission details separate from the feature work.
 
-These instructions set the scope and acceptance criteria. The author reviewed the resulting work and documentation.
+Those decisions set the scope and acceptance criteria. I reviewed the resulting changes and documentation.
 
 ## AI-assisted contributions in this session
 
-The assistant helped inspect the repository, implement selected article discovery, bulk operation, calendar export, and overdue-alert changes, and draft or revise project documentation. The existing codebase and the author's requirements informed those changes. This summary describes the available session record and is not a verbatim transcript or a claim that AI produced every part of the application.
+AI helped inspect the repository, implement selected article discovery, bulk operation, calendar export, and overdue-alert changes, and draft or revise documentation. The existing code and my requirements guided that work. This is a summary of the session, not a full transcript or a claim that AI wrote every part of the app.
 
 ## Record keeping
 
-Only prompts and decisions available in the session are summarized here. Earlier work history was not available, so this file does not attempt to reconstruct who wrote each pre-existing feature or invent a complete prompt transcript.
+I’ve summarized only the prompts and decisions available from this session. I don’t have a complete record of the earlier work, so I haven’t guessed who wrote those features or tried to recreate a full prompt transcript.

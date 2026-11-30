@@ -2,15 +2,15 @@
 
 ## System shape
 
-The application is a single Django project with server-rendered templates. Browser forms submit over HTTPS with CSRF protection and session cookies; JavaScript is limited to chart rendering. Tailwind CSS and Chart.js are loaded from CDNs. Django owns authentication, access checks, HTML responses, CSV output, and domain transitions.
+The app is one Django project. Django renders the pages and handles sign-in, permissions, workflow changes, and CSV downloads. Forms use CSRF protection and session cookies; JavaScript is only used for the dashboard chart. Tailwind CSS and Chart.js load from CDNs.
 
-- `accounts/` contains the email-authenticated user model, signup/login views, role checks, and demo seed command.
-- `editorial/` contains newsroom models, forms, routes, transactional services, and role-scoped views.
-- `templates/` renders the dashboard, article and section workflows, alerts, and account screens.
+- `accounts/` handles email sign-in, account roles, signup, and demo data.
+- `editorial/` holds the newsroom models, forms, views, and services that enforce the article workflow.
+- `templates/` contains the dashboard, article and section pages, alerts, and account screens.
 - SQLite is the default local database. Setting `DATABASE_URL` selects PostgreSQL. The database URL parser currently supports PostgreSQL schemes only.
 - `.env` values are loaded at startup. `WhiteNoise` is enabled when installed and used for static files when `DEBUG=False`.
 
-Development uses Django's local server and SQLite. The Render Blueprint configures PostgreSQL, generated secrets, static collection, migrations, and a health endpoint. The application is deployed at the URL listed in `SUBMISSION.md`; the hosted database is seeded separately from the Blueprint.
+For local work, run Django's development server with SQLite. In production, the Render Blueprint sets up PostgreSQL, generates secrets, collects static files, runs migrations, and provides a health endpoint. The live app is linked in `SUBMISSION.md`; its demo data is loaded separately after deployment.
 
 ## Example request: scheduling several articles
 
@@ -23,13 +23,13 @@ The overdue navigation count uses a shared context processor. It queries schedul
 
 ## Writer assignment model
 
-There are two distinct relationships. A **section assignment** is newsroom membership: an editor adds a writer to a section, allowing that writer to view section articles and create drafts in it. An **article assignment** is a specific collaboration: the editor may assign up to two additional writers, chosen from that section's writers. The article's primary author is a separate field and does not consume either collaborator slot. The primary author and directly assigned writers can edit unpublished content and submit it for review; section membership alone does not grant edit access to another writer's article. Editors retain workflow authority, including approval, scheduling, publication, and unpublishing.
+The app distinguishes newsroom membership from story collaboration. An editor assigns writers to a section so they can see its articles and start drafts there. For a particular story, the editor can then assign up to two additional writers from that section. The primary author is separate and does not use one of those slots. The author and assigned co-writers can edit unpublished stories and submit them for review. Being in the same section alone does not let a writer edit someone else's story. Editors keep control of approvals, scheduling, publishing, and unpublishing.
 
-The article assignment join table has only two slot values and a unique `(article, slot)` constraint, so the database cannot store a third additional writer. A transactional service also enforces editor-only assignment, section eligibility, and duplicate prevention. Direct article assignment keeps article access if section membership is later removed, while archived sections remain hidden from writers.
+The database allows only slots one and two for additional writers, and each slot can be used once per story. The assignment service also checks that the editor is allowed to assign writers, that each writer belongs to the section, and that the same person is not added twice. A direct story assignment continues to grant access if section membership is later removed. Archived sections stay hidden from writers.
 
 ## Editor promotions and notifications
 
-An editor starts a promotion request for a writer from the Team page. The requesting editor is recorded as approval one; a different editor must approve the pending request. Approval is transactional, the writer role changes only once two distinct editors have approved, and a partial unique constraint allows only one pending request per writer. The promoted account and both participating editors receive in-app notifications. Article assignment also creates an inbox notification for the writer. The shared navigation shows unread counts; notification links mark their item read and open the relevant article or Team page. Public signup continues to create writers only, so a first editor must be provisioned through Django Admin by a superuser.
+From the Team page, an editor can request a writer's promotion. That editor counts as the first approver; a different editor must approve before the role changes. The request is handled as one transaction, and a writer can have only one pending request at a time. The writer and both editors receive notifications when the promotion is complete. Story assignments also notify the assigned writer. The navigation shows unread counts, and opening a notification marks it as read. Public signup creates writers only, so a superuser must add the first editor through Django Admin.
 
 ## Design boundaries
 

@@ -1,6 +1,6 @@
 # Editorial Workflow
 
-A small newsroom workflow app built with Django. Writers can draft stories in their sections, and editors can review, schedule, and publish them. The app also keeps a history of article changes and team activity.
+A newsroom workflow app for managing a story from first draft through publication. Writers work in their assigned sections, editors handle review and publishing, and the app keeps a record of revisions and team activity.
 
 ## What you can do
 
@@ -15,7 +15,7 @@ A small newsroom workflow app built with Django. Writers can draft stories in th
 
 ## Run it locally
 
-You'll need Python 3.12 or newer and pip. From the project folder, run:
+You’ll need Python 3.12 or newer and pip. From the project folder, run:
 
 ```powershell
 python -m venv .venv
@@ -27,7 +27,7 @@ python manage.py seed_demo
 python manage.py runserver
 ```
 
-Then open <http://127.0.0.1:8000/>. By default, local development uses SQLite and stores its database in `db.sqlite3`. The demo seed command adds sample users, sections, assignments, and articles. It won't overwrite existing users; sample articles are added only if the database has none.
+Then open <http://127.0.0.1:8000/>. The app uses SQLite by default and stores the local database in `db.sqlite3`. The demo command adds sample users, sections, assignments, and articles. It leaves existing users alone and adds sample articles only when the database has none.
 
 ### Demo sign-ins
 
@@ -38,17 +38,18 @@ Then open <http://127.0.0.1:8000/>. By default, local development uses SQLite an
 | Writer | `elena.writer@newsroom.test` | `writer1234` |
 | Writer | `devon.writer@newsroom.test` | `writer1234` |
 
-These accounts are for local demos only. Their credentials are public, so don't use them for real accounts.
+These accounts are only for local demos. The credentials are public, so don’t use them for real accounts.
 
 ## Settings and database
 
-The app reads configuration from `.env` in the project root. Start with `.env.example` and set these values as needed:
+Configuration lives in `.env` at the project root. Use `.env.example` as a starting point and set the values you need:
 
 - `DJANGO_SECRET_KEY`: keep a private, randomly generated value for deployment. The built-in fallback is for local development only.
 - `DJANGO_DEBUG`: leave enabled locally; turn it off in production.
 - `DJANGO_ALLOWED_HOSTS`: comma-separated host names served by Django.
 - `DJANGO_CSRF_TRUSTED_ORIGINS`: trusted origins, when needed.
 - `DATABASE_URL`: optional PostgreSQL connection URL. Leave it empty to use SQLite locally. The app accepts `postgres://` and `postgresql://` URLs.
+- `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, and `DEFAULT_FROM_EMAIL`: SMTP settings for password reset emails in production. Locally, reset emails are printed in the runserver console.
 
 Dates and schedule forms use India Standard Time (`Asia/Kolkata`). Timestamps are stored in UTC and displayed in IST.
 
@@ -64,9 +65,9 @@ The tests cover permissions, section and article assignments, workflow transitio
 
 ## Deploy
 
-This project renders its pages with Django, so the browser interface and server-side code are part of the same app. The included `render.yaml` is a starting point for deploying the app and a PostgreSQL database on Render. Push the repository, create a Blueprint in Render, connect it to the repo, and apply it. The Blueprint installs dependencies, collects static files, runs migrations, and checks the `/healthz` endpoint.
+The browser interface and server-side code run in the same Django app. The included `render.yaml` describes a Render web service and PostgreSQL database. To deploy a new copy, connect the repository to a Render Blueprint and apply it. The Blueprint installs dependencies, collects static files, runs migrations, and checks the `/healthz` endpoint.
 
-After deployment, run `python manage.py seed_demo` once against the deployment database if you need the reviewer demo accounts and sample articles. The Blueprint doesn't run this command automatically. The first editor in a fresh deployment must be created in Django Admin by a superuser; after that, editors can approve writer promotions in the app.
+After deployment, run `python manage.py seed_demo` against the hosted database if you want the demo accounts and sample articles. The Blueprint does not run this command. A superuser must create the first editor in Django Admin; once that editor exists, editors can approve writer promotions in the app.
 
 The included Blueprint uses Render's free PostgreSQL plan. Render's [free service limits](https://render.com/docs/free) can change; check them before relying on a free database for persistent data. Free web services may also spin down while idle.
 
@@ -76,10 +77,10 @@ The included Blueprint uses Render's free PostgreSQL plan. Render's [free servic
 - `editorial/` — newsroom models, article workflows, forms, and views.
 - `templates/` — pages rendered by Django.
 - `config/` — Django settings and URL routing.
-- `docs/` — architecture, schema, decisions, plans, and AI prompt notes.
+- `docs/` — architecture, schema, decisions, plans, and AI-assisted development notes.
 
-For more detail, see [Architecture](docs/architecture.md), [Schema](docs/schema.md), [Plan](docs/plan.md), [Decisions](docs/decisions.md), and [AI prompts](docs/ai-prompts.md).
+For more detail, see [Architecture](docs/architecture.md), [Schema](docs/schema.md), [Plan](docs/plan.md), [Decisions](docs/decisions.md), and [AI-assisted development notes](docs/ai-prompts.md).
 
 ## Project status
 
-The required application features are implemented. The app is live at <https://editorial-workflow-3zxz.onrender.com> with demo data. See [SUBMISSION.md](SUBMISSION.md) for reviewer links, credentials, and deployment notes.   
+The requested application features are in place, and a demo is available at <https://editorial-workflow-3zxz.onrender.com>. See [SUBMISSION.md](SUBMISSION.md) for the reviewer link, demo credentials, and deployment notes.

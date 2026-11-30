@@ -1,6 +1,6 @@
 ﻿# Schema
 
-This document describes application-owned tables. Django also creates its standard auth, admin log, session, and migration tables. The custom user retains Django's password, login, staff, active, superuser, date-joined, group, and user-permission fields; its username and first/last-name fields are removed.
+This page covers the tables the application defines. Django also creates its usual authentication, admin log, session, and migration tables. The custom user keeps Django's password, login, staff, active, superuser, date-joined, group, and permission fields, while replacing the username and first/last-name fields.
 
 ## Application tables
 
@@ -95,8 +95,8 @@ This document describes application-owned tables. Django also creates its standa
 
 Database constraints include primary keys, unique email and section name, unique section/writer assignment, unique article/writer assignment, unique article/assignee-slot plus the two-slot check constraint, unique revision number per article, unique dismissal per article/schedule, unique editor approval per request, one pending promotion per writer, foreign keys, and required/nullability constraints. Role rules, visibility, two-distinct-editor promotion quorum, non-self-approval, legal lifecycle transitions, future schedule validation, and append-only history are enforced in forms, views, and domain services/model methods. The limit of two additional article writers is also database-enforced by the two valid slot numbers. SQLite/PostgreSQL do not receive portable database constraints for the other role-dependent rules.
 
-There is no deliberate denormalization. The dashboard and overdue count are calculated from current article rows; dismissal history is retained separately by schedule timestamp.
+The schema does not intentionally duplicate data. Dashboard figures and overdue counts come from the current article rows; each alert dismissal is stored separately against the schedule it belongs to.
 
-## At 100× the current data
+## If the dataset grows 100×
 
-The first pressure points are likely full-body `icontains` search, dashboard aggregation and timeline reads, and the count query run for the editor navigation. PostgreSQL full-text indexes, targeted composite indexes, query profiling, and caching/async dashboard aggregation are potential next steps after measurement. The current page size is fixed at 20.
+The first areas to watch would be full-body `icontains` search, dashboard aggregation, timeline reads, and the overdue count shown in editor navigation. If measurements show these queries slowing down, PostgreSQL full-text search, targeted composite indexes, query profiling, or cached dashboard results are possible next steps. Lists currently show 20 items per page.
