@@ -16,7 +16,3 @@ Those decisions set the scope and acceptance criteria. I reviewed the resulting 
 ## AI-assisted contributions in this session
 
 AI helped inspect the repository, implement selected article discovery, bulk operation, calendar export, and overdue-alert changes, and draft or revise documentation. The existing code and my requirements guided that work. This is a summary of the session, not a full transcript or a claim that AI wrote every part of the app.
-
-## Record keeping
-
-I’ve summarized only the prompts and decisions available from this session. I don’t have a complete record of the earlier work, so I haven’t guessed who wrote those features or tried to recreate a full prompt transcript.
