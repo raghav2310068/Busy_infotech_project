@@ -82,4 +82,4 @@ For more detail, see [Architecture](docs/architecture.md), [Schema](docs/schema.
 
 ## Project status
 
-The required application features are implemented. The app is live at <https://editorial-workflow-3zxz.onrender.com> with demo data. See [SUBMISSION.md](SUBMISSION.md) for reviewer links, credentials, and deployment notes.
+The required application features are implemented. The app is live at <https://editorial-workflow-3zxz.onrender.com> with demo data. See [SUBMISSION.md](SUBMISSION.md) for reviewer links, credentials, and deployment notes.   
