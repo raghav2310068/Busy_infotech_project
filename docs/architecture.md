@@ -10,7 +10,7 @@ The application is a single Django project with server-rendered templates. Brows
 - SQLite is the default local database. Setting `DATABASE_URL` selects PostgreSQL. The database URL parser currently supports PostgreSQL schemes only.
 - `.env` values are loaded at startup. `WhiteNoise` is enabled when installed and used for static files when `DEBUG=False`.
 
-Development uses Django's local server and SQLite. A Render Blueprint is prepared with PostgreSQL, generated secrets, static collection, migrations, and a health endpoint, but it has not yet been connected to a hosting account or deployed. See `SUBMISSION.md` for the live URL once deployment is complete.
+Development uses Django's local server and SQLite. The Render Blueprint configures PostgreSQL, generated secrets, static collection, migrations, and a health endpoint. The application is deployed at the URL listed in `SUBMISSION.md`; the hosted database is seeded separately from the Blueprint.
 
 ## Example request: scheduling several articles
 
@@ -35,5 +35,5 @@ An editor starts a promotion request for a writer from the Team page. The reques
 
 - No separate SPA or REST API: templates and form submissions keep UI validation and server authorization in one application.
 - No public editor registration: signup assigns the writer role server-side; subsequent writer promotions require two distinct editor approvals.
-- No background scheduler currently publishes articles automatically. Overdue alerts identify scheduled articles that remain unpublished after their target time; an editor must publish them.
 - Timeline immutability is enforced in model/queryset operations and Django admin, not against direct database access by a database owner.
+- Scheduling records a future publish time, but no background worker publishes articles automatically. Editors publish scheduled items through the workflow.

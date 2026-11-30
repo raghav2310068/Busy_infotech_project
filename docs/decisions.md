@@ -1,6 +1,6 @@
 ﻿# Decisions
 
-These decisions are based on the implementation and the commit history available in this repository.
+These decisions describe the implementation as it stands and the tradeoffs that shaped it.
 
 ## 1. Keep the application server-rendered
 
@@ -18,7 +18,7 @@ These decisions are based on the implementation and the commit history available
 
 - **Chose:** SQLite as the no-configuration local default and PostgreSQL when a PostgreSQL URL is provided.
 - **Rejected:** Requiring a local PostgreSQL service for development.
-- **Why:** This permits local development with the included database while retaining a production database option. Hosting has not yet been configured.
+- **Why:** This permits local development with the included database while retaining a production database option. The Render deployment uses PostgreSQL.
 
 ## 4. Model assignments as an explicit join table
 
@@ -38,11 +38,10 @@ These decisions are based on the implementation and the commit history available
 - **Rejected:** Editing the live article in place when a revision is opened.
 - **Why:** The live copy stays unchanged while a correction is reviewed.
 
-## 7. Separate site administration from editorial permissions (reversed)
+## 7. Separate site administration from editorial permissions
 
-- **Initially chose:** The first account implementation defaulted Django superusers to the editor role.
-- **Later reversed:** The current model gives superusers the distinct `admin` role; editor-only routes check the editor role and reject admins.
-- **Why:** Site administration should not implicitly grant newsroom workflow authority. The initial commit and current model/migration provide evidence of this change.
+- **Chose:** Give superusers the distinct `admin` role; editor-only routes check for the editor role and reject admins.
+- **Why:** Site administration should not implicitly grant newsroom workflow authority. A first editor is provisioned through Django Admin by a superuser.
 
 ## 8. Scope an overdue dismissal to a schedule timestamp
 
