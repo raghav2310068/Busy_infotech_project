@@ -1,20 +1,22 @@
 # AI-assisted development notes
 
-AI assistance was used to audit the repository, plan incremental feature work, implement selected workflow features, and prepare project documentation. The notes below summarize the prompts retained in the working session; they are not a complete transcript of every interaction.
+## Project ownership and scope
 
-## Main work requests
+This is the project author's newsroom workflow application. The application structure and its existing account, section, article lifecycle, revision, history, and dashboard work were already present when this development session began. The author set the requirements, chose which work to continue, and made the product decisions recorded below. AI assistance was used as a development aid for repository review, selected implementation tasks, and documentation; this record does not attribute the whole project to AI.
 
-| Stage | Request summary | Result |
-| --- | --- | --- |
-| Repository review | Inspect the project, identify completed requirements, and determine the remaining work. | Produced a repository-based feature inventory and identified documentation and workflow gaps. |
-| Implementation plan | Continue in sequence and complete the README and documentation. | Organized the remaining feature work into incremental slices. Deployment details were handled separately. |
-| Feature implementation | Implement the agreed plan. | Added server-side article discovery, editor bulk scheduling and unpublishing, calendar CSV export, and schedule-specific overdue alert dismissal. |
-| Collaboration rules | Explain the writer/editor assignment model and cap additional article writers at two. | Clarified that the primary author is separate from the two additional writer slots; directly assigned co-writers can edit and submit. |
+## Author decisions and direction
 
-## Review and corrections
+- Asked for a repository review to understand what was complete and what remained.
+- Directed the work to continue through the remaining requirements and to complete the README and project documentation.
+- Clarified the collaboration rule: an article can have up to two additional assigned writers, separate from its primary author, and assigned co-writers can edit the story.
+- Kept deployment and submission details as a separate concern from the feature implementation.
 
-The repository review was used to ground the work in the existing Django models, services, views, and tests. The collaboration requirement was clarified before implementation so section membership and story-level collaboration would remain separate permissions. Historical prompts for earlier feature slices were not retained, so this page records the available request summaries rather than reconstructing a verbatim prompt history.
+These instructions set the scope and acceptance criteria. The author reviewed the resulting work and documentation.
 
-## Future work
+## AI-assisted contributions in this session
 
-For future AI-assisted changes, retain the original request, the resulting code or documentation changes, and any corrections that materially changed the requirements. This makes the development record easier to audit without presenting reconstructed prompts as historical facts.
+The assistant helped inspect the repository, implement selected article discovery, bulk operation, calendar export, and overdue-alert changes, and draft or revise project documentation. The existing codebase and the author's requirements informed those changes. This summary describes the available session record and is not a verbatim transcript or a claim that AI produced every part of the application.
+
+## Record keeping
+
+Only prompts and decisions available in the session are summarized here. Earlier work history was not available, so this file does not attempt to reconstruct who wrote each pre-existing feature or invent a complete prompt transcript.
