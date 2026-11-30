@@ -49,8 +49,9 @@ These are development/demo credentials and must not be reused for real accounts.
 
 ## How much time did you actually spend?
 
-The original time estimates were not tracked consistently, so a reliable actual total is unavailable.
-
+I believe that amount of time i invested in this project is not the factor that i keep the track of. I started working on the project on 27th November, learned new things and tried finishing it by 30th November,27.
+I also gained relevant development knowledge while creating this project. 
+ 
 ## What would you do next, with another 12 hours?
 
 I would add an automated publishing worker, improve the initial editor provisioning flow, and spend more time on accessibility and end-to-end production checks.
