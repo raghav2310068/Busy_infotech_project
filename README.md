@@ -63,14 +63,6 @@ python manage.py makemigrations --check --dry-run
 
 The tests cover permissions, section and article assignments, workflow transitions, revisions, search and filtering, bulk actions, CSV export, and overdue alerts.
 
-## Deploy
-
-The browser interface and server-side code run in the same Django app. The included `render.yaml` describes a Render web service and PostgreSQL database. To deploy a new copy, connect the repository to a Render Blueprint and apply it. The Blueprint installs dependencies, collects static files, runs migrations, and checks the `/healthz` endpoint.
-
-After deployment, run `python manage.py seed_demo` against the hosted database if you want the demo accounts and sample articles. The Blueprint does not run this command. A superuser must create the first editor in Django Admin; once that editor exists, editors can approve writer promotions in the app.
-
-The included Blueprint uses Render's free PostgreSQL plan. Render's [free service limits](https://render.com/docs/free) can change; check them before relying on a free database for persistent data. Free web services may also spin down while idle.
-
 ## Project map
 
 - `accounts/` — user accounts, sign-in, roles, and demo data.
