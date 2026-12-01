@@ -49,7 +49,7 @@ These demo credentials are public and intended only for reviewing the app. Pleas
 
 ## How much time did I spend?
 
-I didn’t keep a reliable hour-by-hour log, so I can’t give an accurate total. I started on November 27 and aimed to finish by November 30. Along the way, I learned a lot about building and deploying a Django workflow app.
+I spend 12 to 18 hours on the project to try to develop the project.
  
 ## What would you do next, with another 12 hours?
 
